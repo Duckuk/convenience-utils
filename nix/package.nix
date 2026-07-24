@@ -25,7 +25,6 @@ pkgs.rustPlatform.buildRustPackage rec {
     hash = "sha256-YUeyQf1c83L/WPPlX6EsrTgvjg8S8l8+FuBziTA7Ud0=";
   };
 
-  useFetchCargoVendor = true;
   cargoHash = "sha256-a2Bx3t8W3JDjaA0fJIxYzCB8k/1DXD4b43uQfu8WmQQ=";
 
   postFixup = let
