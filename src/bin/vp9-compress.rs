@@ -17,8 +17,7 @@ mod flags {
             /// Defaults to 31
             optional -c, --compression crf_level: i32
             
-            /// Additional arg to pass to FFmpeg
-            /// Can be specified multiple times, e.g `-a -b:a -a 96k`
+            /// Additional args to pass to FFmpeg
             repeated ffmpeg_args: String
         }
     }
