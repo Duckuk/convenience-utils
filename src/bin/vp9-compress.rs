@@ -19,7 +19,7 @@ mod flags {
             
             /// Additional arg to pass to FFmpeg
             /// Can be specified multiple times, e.g `-a -b:a -a 96k`
-            repeated -a, --ffmpeg-arg arg: String
+            repeated ffmpeg_args: String
         }
     }
 }
@@ -38,7 +38,7 @@ fn main() {
         None => input.with_extension("new.webm")
     };
 
-    println!("{:?}", args.ffmpeg_arg);
+    println!("{:?}", args.ffmpeg_args);
 
     let crf = args.compression.unwrap_or(31);
     let pass_log = std::env::temp_dir().join("vp9-compress-ffmpeg-pass.log");
@@ -56,7 +56,7 @@ fn main() {
 
     let mut ffmpeg_pass_1 = Command::new("ffmpeg")
         .args(&ffmpeg_args)
-        .args(args.ffmpeg_arg.iter())
+        .args(args.ffmpeg_args.iter())
         .args(["-pass", "1", "-an", "-f", "null", "/dev/null"])
         .spawn()
         .expect("ffmpeg pass 1 failed!");
@@ -65,7 +65,7 @@ fn main() {
 
     let mut ffmpeg_pass_2 = Command::new("ffmpeg")
         .args(&ffmpeg_args)
-        .args(args.ffmpeg_arg.iter())
+        .args(args.ffmpeg_args.iter())
         .args(["-pass", "2", &output.to_string_lossy()])
         .spawn()
         .expect("ffmpeg pass 2 failed!");
