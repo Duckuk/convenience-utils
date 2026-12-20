@@ -1,14 +1,16 @@
-{
-  pkgs ? <nixpkgs>,
-  flake ? false,
-}: rec {
-  packages = rec {
-    convenience-utils = pkgs.callPackage ./nix/package.nix {};
-    default = convenience-utils;
-  };
-  overlays.default =
-    if flake == false
-    then (import ./nix/overlay.nix)
-    else {};
-  nixosModules.default = {config, ...}: {nixpkgs.overlays = [overlays.default];};
-}
+let
+  sources = import ./npins;
+in
+  {
+    pkgs ? import sources.nixpkgs {},
+    system ? builtins.currentSystem,
+  }: let
+    overlay = import ./nix/overlay.nix;
+  in {
+    packages.${system} = rec {
+      convenience-utils = pkgs.callPackage ./nix/package.nix {};
+      default = convenience-utils;
+    };
+    overlays.default = overlay;
+    nixosModules.default = {...}: {nixpkgs.overlays = [overlay];};
+  }

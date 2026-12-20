@@ -11,29 +11,30 @@
     nixpkgs,
     flake-utils,
   }:
-    (flake-utils.lib.eachDefaultSystem (
-      system: let
-        pkgs = nixpkgs.legacyPackages.${system};
-        lib = pkgs.lib;
-        base = import ./default.nix {
-          inherit pkgs;
-          flake = true;
-        };
-      in
-        base
-        // rec {
-          apps = {
-            tar-zstd-compress = {
-              type = "app";
-              program = "${self.packages.${system}.convenience-utils}/bin/tar-zstd-compress";
-            };
+    flake-utils.lib.eachDefaultSystemPassThrough (system: let
+      base = import ./default.nix {
+        inherit system;
+        pkgs = import nixpkgs {inherit system;};
+      };
 
-            vp9-compress = {
-              type = "app";
-              program = "${self.packages.${system}.convenience-utils}/bin/vp9-compress";
-            };
-          };
-        }
-    ))
-    // {overlays.default = import ./nix/overlay.nix;};
+      apps.${system} = {
+        vp9-compress = {
+          type = "app";
+          program = "${base.packages.${system}.default}/bin/vp9-compress";
+        };
+        tar-zstd-compress = {
+          type = "app";
+          program = "${base.packages.${system}.default}/bin/tar-zstd-compress";
+        };
+      };
+    in {
+      inherit
+        (base)
+        packages
+        overlays
+        nixosModules
+        ;
+
+      inherit apps;
+    });
 }
